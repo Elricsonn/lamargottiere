@@ -679,15 +679,6 @@ blockquote cite {
   margin: 40px 0;
 }
 
-/* Masonry-like alternation */
-.gallery-item:nth-child(4n+1) {
-  grid-column: span 2;
-}
-
-.gallery-item:nth-child(7n+5) {
-  grid-row: span 2;
-}
-
 .gallery-item {
   overflow: hidden;
   border-radius: var(--radius);
@@ -1575,12 +1566,6 @@ blockquote cite {
   .gallery {
     grid-template-columns: repeat(2, 1fr);
   }
-  .gallery-item:nth-child(4n+1) {
-    grid-column: span 1;
-  }
-  .gallery-item:nth-child(7n+5) {
-    grid-row: span 1;
-  }
   .chambers-grid {
     grid-template-columns: 1fr;
   }
@@ -1773,6 +1758,8 @@ blockquote cite {
   aspect-ratio: 11 / 6.1;
 }
 
+.mondrian > * { grid-area: var(--bureau); }
+
 .mondrian .gallery-item,
 .mondrian .bloc {
   display: block;
@@ -1810,67 +1797,29 @@ blockquote cite {
 /* Sous 860px la composition n'est pas abandonnée mais redessinée : deux colonnes
    inégales, des cases qui s'étirent, et les aplats conservés. Le damier de carrés
    forcés qui tenait lieu de version mobile amputait les panoramas et les verticales.
-   Les grid-area sont en !important : ils écrasent ceux, posés en style inline,
-   de la composition de bureau. */
+   Chaque case porte ses deux places dans son attribut style : --bureau et
+   --telephone (ligne/colonne de début, ligne/colonne de fin). Ajouter ou déplacer
+   une photo ne demande donc de toucher qu'à la page, plus à cette feuille. */
 @media (max-width: 860px) {
   .mondrian { grid-template-columns: 1.15fr 8px 1fr; margin: 32px 0; }
   .mondrian > * { aspect-ratio: auto !important; }
+  .mondrian > * { grid-area: var(--telephone); }
+  .mondrian > .bloc--bureau-seul { display: none; }
 
   .mondrian--unique {
     grid-template-rows: 1.43fr 8px 1.7fr 6px 0.86fr 10px 1.43fr 6px 0.86fr 7px 0.4fr 6px 1.55fr 10px 1.43fr 6px 0.86fr 8px 1.43fr 6px 0.86fr 10px 1.55fr;
     aspect-ratio: 2.15 / 14.36;
   }
-  .mondrian--unique > button:nth-of-type(1)  { grid-area: 1/1/2/4  !important; }
-  .mondrian--unique > button:nth-of-type(2)  { grid-area: 3/1/4/2  !important; }
-  .mondrian--unique > button:nth-of-type(5)  { grid-area: 3/3/4/4  !important; }
-  .mondrian--unique > button:nth-of-type(3)  { grid-area: 5/1/6/2  !important; }
-  .mondrian--unique > button:nth-of-type(4)  { grid-area: 5/3/6/4  !important; }
-  .mondrian--unique > button:nth-of-type(6)  { grid-area: 7/1/8/4  !important; }
-  .mondrian--unique > button:nth-of-type(7)  { grid-area: 9/1/10/2 !important; }
-  .mondrian--unique > button:nth-of-type(8)  { grid-area: 9/3/10/4 !important; }
-  .mondrian--unique > div:nth-of-type(1)     { grid-area: 11/1/12/2 !important; }
-  .mondrian--unique > div:nth-of-type(2)     { grid-area: 11/3/12/4 !important; }
-  .mondrian--unique > button:nth-of-type(9)  { grid-area: 13/1/14/2 !important; }
-  .mondrian--unique > button:nth-of-type(13) { grid-area: 13/3/14/4 !important; }
-  .mondrian--unique > button:nth-of-type(10) { grid-area: 15/1/16/4 !important; }
-  .mondrian--unique > button:nth-of-type(11) { grid-area: 17/1/18/2 !important; }
-  .mondrian--unique > button:nth-of-type(12) { grid-area: 17/3/18/4 !important; }
-  .mondrian--unique > button:nth-of-type(14) { grid-area: 19/1/20/4 !important; }
-  .mondrian--unique > button:nth-of-type(15) { grid-area: 21/1/22/2 !important; }
-  .mondrian--unique > div:nth-of-type(3)     { grid-area: 21/3/22/4 !important; }
-  .mondrian--unique > button:nth-of-type(16) { grid-area: 23/1/24/2 !important; }
-  .mondrian--unique > div:nth-of-type(4)     { grid-area: 23/3/24/4 !important; }
 
   .mondrian--animaux {
     grid-template-rows: 1.5fr 7px 1.1fr 6px 1.1fr 10px 0.7fr 6px 1.4fr 7px 1.3fr 6px 1.3fr 10px 0.9fr 6px 1.2fr;
     aspect-ratio: 2.15 / 10.5;
   }
-  .mondrian--animaux > button:nth-of-type(1)  { grid-area: 1/1/2/4   !important; }
-  .mondrian--animaux > button:nth-of-type(2)  { grid-area: 3/1/8/2   !important; }
-  .mondrian--animaux > button:nth-of-type(3)  { grid-area: 3/3/4/4   !important; }
-  .mondrian--animaux > button:nth-of-type(4)  { grid-area: 5/3/6/4   !important; }
-  .mondrian--animaux > div:nth-of-type(1)     { grid-area: 7/3/8/4   !important; }
-  .mondrian--animaux > button:nth-of-type(5)  { grid-area: 9/1/10/4  !important; }
-  .mondrian--animaux > button:nth-of-type(6)  { grid-area: 11/1/12/2 !important; }
-  .mondrian--animaux > button:nth-of-type(9)  { grid-area: 11/3/14/4 !important; }
-  .mondrian--animaux > button:nth-of-type(7)  { grid-area: 13/1/14/2 !important; }
-  .mondrian--animaux > button:nth-of-type(8)  { grid-area: 15/1/16/2 !important; }
-  .mondrian--animaux > div:nth-of-type(2)     { grid-area: 15/3/16/4 !important; }
-  .mondrian--animaux > button:nth-of-type(10) { grid-area: 17/1/18/2 !important; }
-  .mondrian--animaux > div:nth-of-type(3)     { grid-area: 17/3/18/4 !important; }
-  .mondrian--animaux > div:nth-of-type(4)     { display: none; }
 
   .mondrian--piscine {
     grid-template-rows: 1.5fr 8px 1.35fr 6px 0.5fr 10px 1.35fr 6px 0.95fr;
     aspect-ratio: 2.15 / 5.65;
   }
-  .mondrian--piscine > button:nth-of-type(1) { grid-area: 1/1/2/4  !important; }
-  .mondrian--piscine > button:nth-of-type(2) { grid-area: 3/1/4/4  !important; }
-  .mondrian--piscine > div:nth-of-type(1)    { grid-area: 5/1/6/2  !important; }
-  .mondrian--piscine > div:nth-of-type(2)    { grid-area: 5/3/6/4  !important; }
-  .mondrian--piscine > button:nth-of-type(3) { grid-area: 7/1/8/4  !important; }
-  .mondrian--piscine > button:nth-of-type(4) { grid-area: 9/1/10/2 !important; }
-  .mondrian--piscine > button:nth-of-type(5) { grid-area: 9/3/10/4 !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
