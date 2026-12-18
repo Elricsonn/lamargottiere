@@ -17,6 +17,7 @@
   --sunflower: #D4A017;
   --sunflower-dark: #B8860B;
   --sunflower-light: #E8BE4A;
+  --ink-on-gold: #2A1E2E; /* texte posé sur le jaune : contraste ≥ 5:1 */
   --olive: #6B7F4E;
   --olive-light: #8A9E6A;
   --olive-dark: #4E5E38;
@@ -116,8 +117,8 @@ h3 { font-size: 1.6rem; }
 .btn-cta {
   display: inline-block;
   padding: 14px 40px;
-  background: linear-gradient(135deg, var(--sunflower), var(--sunflower-dark));
-  color: #fff;
+  background: linear-gradient(135deg, var(--sunflower-light), var(--sunflower));
+  color: var(--ink-on-gold);
   border-radius: var(--radius);
   font-family: 'Playfair Display', serif;
   font-size: 1.15rem;
@@ -131,8 +132,8 @@ h3 { font-size: 1.6rem; }
 }
 
 .btn-cta:hover {
-  background: linear-gradient(135deg, var(--sunflower-dark), #9A7009);
-  color: #fff;
+  background: linear-gradient(135deg, var(--sunflower), var(--sunflower-light));
+  color: var(--ink-on-gold);
   box-shadow: 0 6px 24px rgba(212, 160, 23, 0.5);
   transform: translateY(-2px);
 }
@@ -1011,14 +1012,14 @@ blockquote cite {
 }
 
 .tarifs-table thead th {
-  background: var(--lavender);
+  background: var(--lavender-deep);
   color: #fff;
   font-weight: 600;
   line-height: 1.3;
 }
 
 .tarifs-table thead tr + tr th {
-  background: var(--lavender-light);
+  background: var(--lavender);
   font-weight: 500;
   font-size: 0.9rem;
 }
@@ -1418,7 +1419,7 @@ blockquote cite {
   color: #fff;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
   line-height: 1.4;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .epic-quote blockquote::before {
