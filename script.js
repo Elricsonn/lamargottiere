@@ -9,10 +9,20 @@
   var menuToggle = document.querySelector('.menu-toggle');
   var mainNav = document.querySelector('.main-nav');
 
+  function setMenu(open) {
+    menuToggle.classList.toggle('active', open);
+    mainNav.classList.toggle('open', open);
+    menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   if (menuToggle && mainNav) {
+    // Le bouton dit aux lecteurs d'écran quel menu il commande et s'il est ouvert
+    if (!mainNav.id) mainNav.id = 'menu-principal';
+    menuToggle.setAttribute('aria-controls', mainNav.id);
+    menuToggle.setAttribute('aria-expanded', 'false');
+
     menuToggle.addEventListener('click', function() {
-      menuToggle.classList.toggle('active');
-      mainNav.classList.toggle('open');
+      setMenu(!mainNav.classList.contains('open'));
     });
 
     // Close menu on link click (mobile)
@@ -20,8 +30,7 @@
     navLinks.forEach(function(link) {
       link.addEventListener('click', function() {
         if (window.innerWidth <= 1024) {
-          mainNav.classList.remove('open');
-          menuToggle.classList.remove('active');
+          setMenu(false);
         }
       });
     });
@@ -55,19 +64,41 @@
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightbox-img');
   var galleryItems = document.querySelectorAll('.gallery-item');
-  var lightboxImages = [];
+  var lightboxImages = [];   // { src, alt } de chaque photo de la galerie
   var lightboxIndex = 0;
+  var lightboxOpener = null; // la case d'où l'on vient, pour y rendre le focus à la fermeture
+
+  function showLightboxImage() {
+    var photo = lightboxImages[lightboxIndex];
+    if (!photo || !lightboxImg) return;
+    lightboxImg.src = photo.src;
+    lightboxImg.alt = photo.alt || 'Photo agrandie';
+  }
+
+  function stepLightbox(delta) {
+    if (lightboxImages.length === 0) return;
+    lightboxIndex = (lightboxIndex + delta + lightboxImages.length) % lightboxImages.length;
+    showLightboxImage();
+  }
 
   if (lightbox && galleryItems.length > 0) {
     // Build images array from gallery items
-    galleryItems.forEach(function(item, index) {
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-label', 'Photo agrandie');
+
+    galleryItems.forEach(function(item) {
       var img = item.querySelector('img');
-      if (img) {
-        lightboxImages.push(img.src);
+      if (!img) return;
+      var index = lightboxImages.length;
+      lightboxImages.push({ src: img.currentSrc || img.src, alt: img.alt });
+      if (item.tagName === 'BUTTON' && !item.getAttribute('aria-label')) {
+        item.setAttribute('aria-label', 'Agrandir la photo : ' + img.alt);
       }
       item.addEventListener('click', function() {
         lightboxIndex = index;
-        openLightbox(lightboxImages[lightboxIndex]);
+        lightboxOpener = item;
+        openLightbox();
       });
     });
 
@@ -85,8 +116,7 @@
     if (prevBtn) {
       prevBtn.addEventListener('click', function(e) {
         e.stopPropagation();
-        lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
-        lightboxImg.src = lightboxImages[lightboxIndex];
+        stepLightbox(-1);
       });
     }
 
@@ -95,8 +125,7 @@
     if (nextBtn) {
       nextBtn.addEventListener('click', function(e) {
         e.stopPropagation();
-        lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
-        lightboxImg.src = lightboxImages[lightboxIndex];
+        stepLightbox(1);
       });
     }
 
@@ -110,16 +139,42 @@
 
   function openLightbox(src) {
     if (!lightbox || !lightboxImg) return;
-    lightboxImg.src = src;
+    if (typeof src === 'string') {
+      lightboxImg.src = src;   // ancien appel direct avec une adresse d'image
+    } else {
+      showLightboxImage();
+    }
     lightbox.style.top = window.scrollY + 'px';
     lightbox.classList.add('active');
     document.body.style.overflow = 'hidden';
+    // Le clavier entre dans la visionneuse
+    var closeButton = lightbox.querySelector('.lightbox-close');
+    if (closeButton) closeButton.focus({ preventScroll: true });
   }
 
   function closeLightbox() {
     if (!lightbox) return;
     lightbox.classList.remove('active');
     document.body.style.overflow = '';
+    // ... et revient à la photo d'où l'on était parti
+    if (lightboxOpener && lightboxOpener.focus) lightboxOpener.focus({ preventScroll: true });
+    lightboxOpener = null;
+  }
+
+  // Tant que la visionneuse est ouverte, Tab tourne entre ses boutons
+  function trapLightboxTab(e) {
+    var buttons = lightbox.querySelectorAll('button');
+    if (buttons.length === 0) return;
+    var first = buttons[0];
+    var last = buttons[buttons.length - 1];
+    var inside = lightbox.contains(document.activeElement);
+    if (e.shiftKey && (!inside || document.activeElement === first)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   // Make globally available for any inline onclick fallback
@@ -132,13 +187,20 @@
     if (lightbox && lightbox.classList.contains('active')) {
       if (e.key === 'Escape') {
         closeLightbox();
-      } else if (e.key === 'ArrowLeft' && lightboxImages.length > 0) {
-        lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
-        lightboxImg.src = lightboxImages[lightboxIndex];
-      } else if (e.key === 'ArrowRight' && lightboxImages.length > 0) {
-        lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
-        lightboxImg.src = lightboxImages[lightboxIndex];
+      } else if (e.key === 'ArrowLeft') {
+        stepLightbox(-1);
+      } else if (e.key === 'ArrowRight') {
+        stepLightbox(1);
+      } else if (e.key === 'Tab') {
+        trapLightboxTab(e);
       }
+      return;
+    }
+
+    // Échap referme le menu du téléphone et rend la main à son bouton
+    if (e.key === 'Escape' && mainNav && mainNav.classList.contains('open')) {
+      setMenu(false);
+      menuToggle.focus();
       return;
     }
 
@@ -163,31 +225,55 @@
 
     if (slideTotal) slideTotal.textContent = total;
 
-    // Build thumbnails if container exists
+    // Les vignettes sont de vrais boutons (atteignables au clavier) et de petites
+    // images : images/chambres/chN/vignettes/n.jpg, à côté des grandes.
     var thumbs = [];
     if (thumbsContainer) {
       images.forEach(function(img, i) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-label', 'Afficher la photo ' + (i + 1) + ' sur ' + total);
         var thumb = document.createElement('img');
-        thumb.src = img.src;
-        thumb.alt = img.alt;
-        if (i === 0) thumb.classList.add('active');
-        thumb.addEventListener('click', function() {
+        var grande = img.getAttribute('src');
+        thumb.src = grande.replace(/\/([^\/]+)$/, '/vignettes/$1');
+        thumb.onerror = function() { thumb.onerror = null; thumb.src = grande; };
+        thumb.alt = '';
+        thumb.width = 144;
+        thumb.height = 104;
+        button.appendChild(thumb);
+        button.addEventListener('click', function() {
           current = i;
           update();
         });
-        thumbsContainer.appendChild(thumb);
-        thumbs.push(thumb);
+        thumbsContainer.appendChild(button);
+        thumbs.push(button);
       });
+    }
+
+    // Seule la première photo est chargée d'emblée ; les voisines de la photo
+    // affichée le sont à l'avance, pour que le défilement ne montre jamais de vide.
+    function preload(i) {
+      var img = images[(i + total) % total];
+      if (img && img.loading === 'lazy') img.loading = 'eager';
     }
 
     function update() {
       track.style.transform = 'translateX(-' + (current * 100) + '%)';
       if (slideCurrent) slideCurrent.textContent = current + 1;
-      // Update thumbnails
+      preload(current);
+      preload(current + 1);
+      preload(current - 1);
       thumbs.forEach(function(t, i) {
         t.classList.toggle('active', i === current);
+        if (i === current) {
+          t.setAttribute('aria-current', 'true');
+        } else {
+          t.removeAttribute('aria-current');
+        }
       });
     }
+
+    update();
 
     window.slideNext = function() {
       current = (current + 1) % total;
