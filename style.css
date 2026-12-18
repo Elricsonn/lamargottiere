@@ -1707,8 +1707,8 @@ blockquote cite {
 }
 .mondrian--unique {
   grid-template-columns: 1.5fr 14px 3.2fr 5px 2.4fr 16px 1.7fr 6px 2.2fr;
-  grid-template-rows: 2.3fr 12px 1.5fr 5px 2.1fr 15px 2fr 6px 2.4fr 11px 1.6fr;
-  aspect-ratio: 11 / 11.9;
+  grid-template-rows: 2.9fr 12px 1.9fr 5px 2.1fr 15px 2fr 6px 2.4fr 11px 1.6fr;
+  aspect-ratio: 11 / 12.9;
 }
 .mondrian--animaux {
   grid-template-columns: 1.5fr 14px 3.2fr 5px 2.4fr 16px 1.7fr 6px 2.2fr;
@@ -1770,8 +1770,8 @@ blockquote cite {
   .mondrian > .bloc--bureau-seul { display: none; }
 
   .mondrian--unique {
-    grid-template-rows: 1.43fr 8px 1.7fr 6px 0.86fr 10px 1.43fr 6px 0.86fr 7px 0.4fr 6px 1.55fr 10px 1.43fr 6px 0.86fr 8px 1.43fr 6px 0.86fr 10px 1.55fr;
-    aspect-ratio: 2.15 / 14.36;
+    grid-template-rows: 1.43fr 8px 1.7fr 6px 1.43fr 10px 0.86fr 7px 0.4fr 6px 1.43fr 10px 0.86fr 8px 1.43fr 6px 0.86fr 10px 1.55fr;
+    aspect-ratio: 2.15 / 11.95;
   }
 
   .mondrian--animaux {
