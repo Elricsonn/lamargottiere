@@ -1455,6 +1455,9 @@ blockquote cite {
 }
 
 /* --- Epic CTA Banner --- */
+/* Cible du bouton « Nous contacter » : on laisse la place du bandeau collant. */
+#contact { scroll-margin-top: 90px; }
+
 .epic-cta {
   padding: 80px 24px;
   text-align: center;
